@@ -1,0 +1,17 @@
+# Override: run the API next to another app (e.g. TailorCV) on a shared Docker network,
+# reachable by that app as http://ever-jobs-api:3001 and not published to the internet.
+#
+#   docker network create jobs        # once
+#   docker compose -f docker-compose.yml -f docker-compose.shared-network.yml up -d --build
+#
+# JOBS_NETWORK changes the network name; EVER_JOBS_BIND=0.0.0.0 publishes the port publicly.
+services:
+  ever-jobs-api:
+    ports: !override
+      - "${EVER_JOBS_BIND:-127.0.0.1}:${PORT:-3001}:3001"
+    networks: [default, jobs]
+
+networks:
+  jobs:
+    external: true
+    name: ${JOBS_NETWORK:-jobs}
