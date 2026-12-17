@@ -10,7 +10,9 @@ services:
     ports:
       - "${PORT:-3001}:3001"
     env_file:
-      - .env
+      # Optional: every variable has a default below or in the image.
+      - path: .env
+        required: false
     environment:
       # Override or set defaults here
       NODE_ENV: production

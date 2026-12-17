@@ -13,6 +13,25 @@ docker compose up -d
 curl http://localhost:3001/health
 ```
 
+`.env` is optional: every variable has a default in `docker-compose.yml` or the image.
+Keep comments on their own line: Docker Compose reads `KEY=   # comment` as the value
+`# comment` (an empty `DEFAULT_PROXIES` written that way makes every search fail).
+
+### Next to another app on the same host (shared network)
+
+When another containerised app (for example TailorCV) calls the API, put both on one Docker
+network so the API is reached by its service name and is not published to the internet:
+
+```bash
+docker network create jobs   # once
+docker compose -f docker-compose.yml -f docker-compose.shared-network.yml up -d --build
+```
+
+The other app then uses `http://ever-jobs-api:3001`. The port is bound to `127.0.0.1` only
+(`EVER_JOBS_BIND=0.0.0.0` publishes it); `JOBS_NETWORK` changes the network name. To require a
+key, set `ENABLE_API_KEY_AUTH=true` and `API_KEYS=<key>` here, and send it as `x-api-key`
+(TailorCV: `EVER_JOBS_API_KEY`).
+
 ## Standalone Docker
 
 ```bash
